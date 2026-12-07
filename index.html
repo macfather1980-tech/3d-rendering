@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macau 3D Rendering — 澳門 3D 街景渲染</title>
+<style>
+  html,body{margin:0;padding:0;min-height:100%;background:#0a0e16;font-family:"Helvetica Neue",Arial,"PingFang HK","Noto Sans TC",sans-serif;color:#e8ecf4}
+  .wrap{max-width:960px;margin:0 auto;padding:60px 24px}
+  h1{color:#f4d98c;font-size:32px;letter-spacing:.5px;margin:0 0 6px}
+  h1 .accent{display:inline-block;width:14px;height:14px;border-radius:50%;background:#d4af37;margin-right:10px;box-shadow:0 0 12px #d4af37}
+  p.sub{color:#aab6cc;font-size:14px;margin:0 0 44px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  a.card{display:block;text-decoration:none;color:inherit;background:rgba(10,16,28,.72);border:1px solid rgba(212,175,55,.35);border-radius:14px;overflow:hidden;transition:all .2s}
+  a.card:hover{border-color:#d4af37;transform:translateY(-3px);box-shadow:0 8px 28px rgba(212,175,55,.18)}
+  a.card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#0a0e16}
+  a.card .banner{width:100%;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1a0f2e 0%,#3d1245 45%,#a3324f 100%);position:relative}
+  a.card .banner::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 34px,rgba(255,255,255,.03) 34px 35px)}
+  a.card .banner span{font-size:40px;letter-spacing:8px;color:#ffd97a;text-shadow:0 0 18px rgba(255,180,60,.65);z-index:1}
+  a.card .body{padding:16px 18px}
+  a.card h2{margin:0 0 6px;font-size:17px;color:#f4d98c}
+  a.card p{margin:0;font-size:13px;color:#9fb0c8;line-height:1.6}
+  footer{margin-top:52px;font-size:12px;color:#5d6b82}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="accent"></span>Macau 3D Rendering</h1>
+  <p class="sub">澳門 3D 街景渲染 — interactive Three.js scenes, built in the browser</p>
+  <div class="grid">
+    <a class="card" href="st-pauls-ruins/">
+      <img src="st-pauls-ruins/preview-night.png" alt="大三巴牌坊 Ruins of St. Paul's">
+      <div class="body">
+        <h2>大三巴牌坊 · Ruins of St. Paul's</h2>
+        <p>夜霧中的大三巴牌坊 3D 重現 — orbit, day/night, fog controls.</p>
+      </div>
+    </a>
+    <a class="card" href="taipa-street/">
+      <div class="banner"><span>官也街</span></div>
+      <div class="body">
+        <h2>氹仔官也街 · Rua do Cunha, Taipa</h2>
+        <p>澳門氹仔官也街 3D 街景 — walk the neon-lit food street.</p>
+      </div>
+    </a>
+  </div>
+  <footer>GitHub Pages · macfather1980-tech/3d-rendering</footer>
+</div>
+</body>
+</html>
