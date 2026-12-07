@@ -62,7 +62,7 @@
   <div class="grp"><span class="lbl">View 視角</span>
     <button data-v="plaza">耶穌會紀念廣場</button><button data-v="facade">大三巴牌坊</button>
     <button data-v="street">大三巴街</button><button data-v="aerial">澳門歷史城區</button>
-    <button data-v="fort">大炮台</button><button data-v="museum">天主教藝術博物館</button><button data-v="shengdo">板樟堂</button><button data-v="senado">議事亭</button><button data-v="xinma">新馬路</button><button data-v="baima">白馬行</button>
+    <button data-v="fort">大炮台</button><button data-v="museum">天主教藝術博物館</button><button data-v="shengdo">板樟堂</button><button data-v="senado">議事亭</button><button data-v="xinma">新馬路</button><button data-v="baima">白馬行</button><button data-v="gl">新葡京</button>
   </div>
   <div class="grp"><span class="lbl">Time 時間</span>
     <button data-t="day" class="on">Day</button><button data-t="dusk">Dusk</button><button data-t="night">Night</button>
@@ -95,7 +95,7 @@
    A fully procedural Three.js streetscape:
    - 5-tier baroque stone facade (stepped tiers, niches, statues,
      oculus + INRI, REGNUM COELI gable, cross, ashlar block texture)
-   - hollowed church ruins behind, hillside, distant skyline
+   - hollowed church ruins behind, hillside, distant skyline incl. Grand Lisboa
    - eggshell-paved plaza, heritage shopfronts, neon signs, awnings
    - animated tourist crowd (walkers, photographers, groups, guide,
      officers), pigeons, taxis & tour bus, lamps, trees, flags
@@ -147,7 +147,7 @@ const mat=(o)=>new THREE.MeshStandardMaterial(o);
 const ENV = {
   sun:new THREE.DirectionalLight(0xfff2dd, 2.8),
   hemi:new THREE.HemisphereLight(0xcfe2ff, 0x9a8a72, 0.7),
-  flood:[], lampPts:[], globeMat:null, taxiHeadMat:null, neonMats:[], winMats:[],
+  flood:[], lampPts:[], globeMat:null, taxiHeadMat:null, neonMats:[], winMats:[], glBeacon:null,
   plazaMat:null, roadMat:null, sideMat:null, roadMat2:null, squareMat:null,
   cur:{}, target:null
 };
@@ -1676,7 +1676,7 @@ taxis2[1].position.set(rand(-100,100),0,253);
 }
 
 /* ================================================================
-   DISTANT — Macau Tower, glass towers, low hills
+   DISTANT — Macau Tower, Grand Lisboa 新葡京, glass towers, low hills
    ================================================================ */
 {
   const g=new THREE.Group(); g.position.set(165,0,-45);
@@ -1702,9 +1702,34 @@ const towerMats=[];
     towerMats.push(m);
     const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w*rand(0.6,1)),m);
     const east=i<4, south=i>=5;
-    b.position.set(south?rand(-110,110):(east?rand(150,240):rand(-240,-150)), h/2, south?rand(290,350):rand(-90,130));
+    b.position.set(south?rand(-115,35):(east?rand(150,240):rand(-240,-150)), h/2, south?rand(290,350):rand(-90,130));
     scene.add(b);
   }
+}
+/* Grand Lisboa 新葡京 — golden lotus-flame tower, SE skyline (南灣方向) */
+const GL_POS=new V3(88,0,318);
+{
+  const glWin=cTex(128,256,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h);
+    for(let y=6;y<h-4;y+=10) for(let x=6;x<w-4;x+=10)
+      if(Math.random()<0.6){ g.fillStyle='rgba(255,190,90,1)'; g.fillRect(x,y,4,5); } },false);
+  const glMat=mat({color:0xb08a3c,roughness:0.32,metalness:0.6,emissive:0xffa63c,emissiveMap:glWin,emissiveIntensity:0});
+  towerMats.push(glMat);
+  const prof=[[10,0],[16,5],[21,18],[24,42],[23,68],[19,94],[15,114],[12.5,128],[13.5,136],[19,142],[20.5,147],[15,150],[7,152],[3.5,153],[3,160],[0.7,166]]
+    .map(p=>new THREE.Vector2(p[0],p[1]));
+  const glTower=new THREE.Mesh(new THREE.LatheGeometry(prof,26),glMat);
+  glTower.position.copy(GL_POS); scene.add(glTower);
+  /* lotus fan crown ribs */
+  const ribM=mat({color:0xd8b45a,roughness:0.4,metalness:0.5,emissive:0xffc060,emissiveIntensity:0});
+  towerMats.push(ribM);
+  for(let i=0;i<12;i++){
+    const a=i/12*Math.PI*2;
+    const rib=new THREE.Mesh(new THREE.BoxGeometry(1.2,16,5),ribM);
+    rib.position.set(GL_POS.x+Math.cos(a)*16.5,144,GL_POS.z+Math.sin(a)*16.5);
+    rib.rotation.set(0.55,-a,0,'YXZ'); scene.add(rib);
+  }
+  const beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,214,120,1)','rgba(255,170,60,0)'),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+  beacon.scale.set(30,30,1); beacon.position.set(GL_POS.x,168,GL_POS.z); scene.add(beacon);
+  ENV.glBeacon=beacon.material;
 }
 {
   const hm=mat({color:0x55604a,roughness:1});
@@ -2023,7 +2048,7 @@ el.addEventListener('pointercancel',endPtr);
 el.addEventListener('wheel',e=>{
   e.preventDefault();
   if(Rig.mode==='walk'){ camera.fov=clamp(camera.fov+e.deltaY*0.02,32,78); camera.updateProjectionMatrix(); }
-  else if(Rig.mode==='orbit') Rig.orbit.r=clamp(Rig.orbit.r*Math.exp(e.deltaY*0.001),5,130);
+  else if(Rig.mode==='orbit') Rig.orbit.r=clamp(Rig.orbit.r*Math.exp(e.deltaY*0.001),5,210);
   else Rig.fly.speed=clamp(Rig.fly.speed*Math.exp(-e.deltaY*0.0012),0.2,3.5);
 },{passive:false});
 
@@ -2037,7 +2062,8 @@ const PRESET_VIEWS={
   shengdo:{ pos:new V3(12,5,84), look:new V3(-16,7,122) },
   senado:{ pos:new V3(0,6,182), look:new V3(0,3,224) },
   xinma:{ pos:new V3(-70,7,249), look:new V3(30,9,249) },
-  baima:{ pos:new V3(-95,5,158), look:new V3(-95,4,228) }
+  baima:{ pos:new V3(-95,5,158), look:new V3(-95,4,228) },
+  gl:{ pos:new V3(-14,38,166), look:new V3(88,74,318) }
 };
 function applyPreset(k){
   const v=PRESET_VIEWS[k];
@@ -2045,7 +2071,7 @@ function applyPreset(k){
   Rig.orbit.target.copy(v.look);
   const off=v.pos.clone().sub(v.look);
   const r=off.length();
-  Rig.orbit.r=clamp(r,5,130);
+  Rig.orbit.r=clamp(r,5,210);
   Rig.orbit.phi=Math.acos(clamp(off.y/r,-1,1));
   Rig.orbit.theta=Math.atan2(off.x,off.z);
 }
@@ -2069,7 +2095,7 @@ function setMode(m){
     if(m==='orbit'){
       const off=camera.position.clone().sub(Rig.d.target);
       const r=Math.max(off.length(),0.1);
-      Rig.orbit.r=clamp(r,5,130);
+      Rig.orbit.r=clamp(r,5,210);
       Rig.orbit.phi=Math.acos(clamp(off.y/r,-1,1));
       Rig.orbit.theta=Math.atan2(off.x,off.z);
       Rig.d.theta=Rig.orbit.theta; Rig.d.phi=Rig.orbit.phi; Rig.d.r=Rig.orbit.r;
@@ -2223,7 +2249,7 @@ document.body.classList.add('mini');
 
 /* ---------------- minimap (M toggles) ---------------- */
 const miniC=document.getElementById('mini'), miniG=miniC.getContext('2d');
-const MB={x0:-150,x1:150,z0:-155,z1:272};
+const MB={x0:-150,x1:150,z0:-155,z1:345};
 const MW=miniC.width, MH=miniC.height;
 const w2m=(x,z)=>[ (x-MB.x0)/(MB.x1-MB.x0)*MW, (z-MB.z0)/(MB.z1-MB.z0)*MH ];
 const miniRects=[];
@@ -2285,6 +2311,9 @@ function drawMini(){
   miniLabel(0,206,'議事亭前地','#cfd6e4');
   miniLabel(0,249,'新馬路','#9fb0c8');
   miniLabel(-95,184,'白馬行','#9fb0c8');
+  const [gla,glb]=w2m(GL_POS.x,GL_POS.z);
+  g.fillStyle='#ffd97a'; g.beginPath(); g.arc(gla,glb,3.2,0,Math.PI*2); g.fill();
+  miniLabel(GL_POS.x,GL_POS.z-14,'新葡京','#ffd97a');
   /* player marker + view cone */
   const px = Rig.mode==='walk'? Walk.pos.x : camera.position.x;
   const pz = Rig.mode==='walk'? Walk.pos.z : camera.position.z;
@@ -2335,6 +2364,7 @@ function applyEnv(){
   for(const m of ENV.neonMats) m.emissiveIntensity=0.08+c.neon*1.9;
   for(const m of ENV.winMats) m.emissiveIntensity=c.win*1.5;
   for(const m of towerMats) m.emissiveIntensity=c.win*0.8;
+  if(ENV.glBeacon) ENV.glBeacon.opacity=0.12+c.win*0.65;
   if(ENV.taxiHeadMat) ENV.taxiHeadMat.emissiveIntensity=0.15+c.lampP*1.3;
 }
 function lerpEnv(dt){
