@@ -10,6 +10,13 @@
   h1{color:#f4d98c;font-size:32px;letter-spacing:.5px;margin:0 0 6px}
   h1 .accent{display:inline-block;width:14px;height:14px;border-radius:50%;background:#d4af37;margin-right:10px;box-shadow:0 0 12px #d4af37}
   p.sub{color:#aab6cc;font-size:14px;margin:0 0 44px}
+  .hero{display:block;text-decoration:none;color:inherit;background:rgba(10,16,28,.72);border:1px solid rgba(212,175,55,.45);border-radius:16px;overflow:hidden;transition:all .2s;margin-bottom:22px}
+  .hero:hover{border-color:#d4af37;transform:translateY(-3px);box-shadow:0 10px 34px rgba(212,175,55,.22)}
+  .hero img{width:100%;max-height:460px;object-fit:cover;display:block;background:#0a0e16}
+  .hero .body{padding:20px 24px}
+  .hero h2{margin:0 0 6px;font-size:24px;color:#f4d98c}
+  .hero p{margin:0;font-size:14px;color:#9fb0c8;line-height:1.6}
+  .hero .tag{display:inline-block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#0a0e16;background:#d4af37;border-radius:999px;padding:3px 10px;margin-bottom:10px;font-weight:700}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
   a.card{display:block;text-decoration:none;color:inherit;background:rgba(10,16,28,.72);border:1px solid rgba(212,175,55,.35);border-radius:14px;overflow:hidden;transition:all .2s}
   a.card:hover{border-color:#d4af37;transform:translateY(-3px);box-shadow:0 8px 28px rgba(212,175,55,.18)}
@@ -27,14 +34,15 @@
 <div class="wrap">
   <h1><span class="accent"></span>Macau 3D Rendering</h1>
   <p class="sub">澳門 3D 街景渲染 — interactive Three.js scenes, built in the browser</p>
+  <a class="hero" href="st-pauls-ruins/">
+    <span class="tag">Featured</span>
+    <img src="st-pauls-ruins/preview-night.png" alt="大三巴牌坊 Ruins of St. Paul's">
+    <div class="body">
+      <h2>大三巴牌坊 · Ruins of St. Paul's</h2>
+      <p>夜霧中的大三巴牌坊 3D 重現 — orbit, day/night, fog controls.</p>
+    </div>
+  </a>
   <div class="grid">
-    <a class="card" href="st-pauls-ruins/">
-      <img src="st-pauls-ruins/preview-night.png" alt="大三巴牌坊 Ruins of St. Paul's">
-      <div class="body">
-        <h2>大三巴牌坊 · Ruins of St. Paul's</h2>
-        <p>夜霧中的大三巴牌坊 3D 重現 — orbit, day/night, fog controls.</p>
-      </div>
-    </a>
     <a class="card" href="taipa-street/">
       <div class="banner"><span>官也街</span></div>
       <div class="body">
