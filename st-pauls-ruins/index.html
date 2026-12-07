@@ -37,15 +37,18 @@
   #stick button:active{background:rgba(216,180,90,.4)}
   #stick .up{grid-column:2;grid-row:1}#stick .lf{grid-column:1;grid-row:2}#stick .dn{grid-column:2;grid-row:2}#stick .rt{grid-column:3;grid-row:2}
   body.walk #app{cursor:crosshair}
+  .cats{display:none}
   @media(max-width:680px){
-    #dock{left:8px;right:8px;bottom:8px;padding:8px 10px;gap:10px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-    #dock::-webkit-scrollbar{display:none}
-    #dock .grp{flex:0 0 auto}
+    #dock{left:8px;right:8px;bottom:8px;padding:8px 10px;flex-direction:column;align-items:stretch;gap:8px}
+    #dock .cats{display:flex;gap:6px}
+    #dock .cats button{flex:1;text-align:center;padding:7px 4px}
+    #dock .grp{display:none;flex-wrap:wrap;gap:6px}
     #dock .grp .lbl{display:none}
-    #dock button{padding:6px 11px;font-size:12px;white-space:nowrap}
-    body.walk #dock .grp:nth-child(2), body.walk #dock .grp:nth-child(4){display:none}
-    body.walk #dock{right:auto}
+    #dock.open .grp.active{display:flex}
+    #dock button{padding:6px 11px;font-size:12px}
+    body.walk #dock .g-view, body.walk #dock .g-map{display:none}
     body.walk #stick{bottom:96px}
+    body.dockopen #shot{display:none}
     #shot{bottom:72px;right:8px;padding:8px 12px;font-size:12px}
   }
   #mini{position:fixed;top:118px;right:16px;z-index:42;border:1px solid var(--line);border-radius:12px;background:rgba(10,13,20,.78);backdrop-filter:blur(8px);display:none;box-shadow:0 4px 18px rgba(0,0,0,.4)}
@@ -67,18 +70,19 @@
 <div id="hint" class="card">Left-drag 旋轉 · Right-drag 平移 · Scroll 縮放<br>🚶 Walk：WASD 移動 · 滑鼠環視 · Shift 跑步<br>&nbsp;&nbsp;&nbsp;&nbsp;T 自動導遊 · M 地圖 · 1/2/3 晝暮夜<br>⛰️ 沿東側斜坡路步行上大炮台<br>🏛️ 向南行：板樟堂街→玫瑰堂→議事亭前地→新馬路→白馬行</div>
 
 <div id="dock" class="card">
-  <div class="grp"><span class="lbl">Camera 鏡頭</span>
+  <div class="cats"><button data-cat="0">🎥 Camera</button><button data-cat="1">📍 View</button><button data-cat="2">🕐 Time</button><button data-cat="3">🗺 Map</button></div>
+  <div class="grp g-cam"><span class="lbl">Camera 鏡頭</span>
     <button id="c-orbit" class="on">Orbit</button><button id="c-fly">Fly 巡遊</button><button id="c-walk">Walk 步行 🚶</button><button id="c-tour">🤖 導遊</button>
   </div>
-  <div class="grp"><span class="lbl">View 視角</span>
+  <div class="grp g-view"><span class="lbl">View 視角</span>
     <button data-v="plaza">耶穌會紀念廣場</button><button data-v="facade">大三巴牌坊</button>
     <button data-v="street">大三巴街</button><button data-v="aerial">澳門歷史城區</button>
     <button data-v="fort">大炮台</button><button data-v="museum">天主教藝術博物館</button><button data-v="shengdo">板樟堂</button><button data-v="senado">議事亭</button><button data-v="xinma">新馬路</button><button data-v="baima">白馬行</button><button data-v="gl">新葡京</button>
   </div>
-  <div class="grp"><span class="lbl">Time 時間</span>
+  <div class="grp g-time"><span class="lbl">Time 時間</span>
     <button data-t="day" class="on">Day</button><button data-t="dusk">Dusk</button><button data-t="night">Night</button>
   </div>
-  <div class="grp"><span class="lbl">Map 地圖</span>
+  <div class="grp g-map"><span class="lbl">Map 地圖</span>
     <button id="c-mini" class="on">🗺 Mini</button>
   </div>
 </div>
@@ -2412,12 +2416,31 @@ document.querySelectorAll('#stick button').forEach(b=>{
   b.addEventListener('pointercancel',off);
   b.addEventListener('pointerleave',off);
 });
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.v));
+/* mobile accordion dock: one category open at a time, auto-collapse after picking */
+const dockEl=document.getElementById('dock');
+const dockGrps=[...dockEl.querySelectorAll('.grp')];
+const mobQ=matchMedia('(max-width:680px)');
+function dockCollapse(){
+  dockEl.classList.remove('open'); document.body.classList.remove('dockopen');
+  dockGrps.forEach(g=>g.classList.remove('active'));
+  dockEl.querySelectorAll('.cats button').forEach(x=>x.classList.remove('on'));
+}
+dockEl.querySelectorAll('.cats button').forEach((b,i)=>{
+  b.addEventListener('click',()=>{
+    const grp=dockGrps[i], was=grp.classList.contains('active');
+    dockCollapse();
+    if(!was){ grp.classList.add('active'); b.classList.add('on');
+      dockEl.classList.add('open'); document.body.classList.add('dockopen'); }
+  });
+});
+function dockAutoHide(){ if(mobQ.matches) dockCollapse(); }
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ applyPreset(b.dataset.v); dockAutoHide(); });
 document.getElementById('c-mini').onclick=toggleMini;
 document.querySelectorAll('[data-t]').forEach(b=>{
   b.onclick=()=>{
     ENV.target=PRESETS[b.dataset.t];
     document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));
+    dockAutoHide();
   };
 });
 document.getElementById('shot').onclick=()=>{
