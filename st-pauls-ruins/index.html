@@ -37,6 +37,16 @@
   #stick button:active{background:rgba(216,180,90,.4)}
   #stick .up{grid-column:2;grid-row:1}#stick .lf{grid-column:1;grid-row:2}#stick .dn{grid-column:2;grid-row:2}#stick .rt{grid-column:3;grid-row:2}
   body.walk #app{cursor:crosshair}
+  @media(max-width:680px){
+    #dock{left:8px;right:8px;bottom:8px;padding:8px 10px;gap:10px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    #dock::-webkit-scrollbar{display:none}
+    #dock .grp{flex:0 0 auto}
+    #dock .grp .lbl{display:none}
+    #dock button{padding:6px 11px;font-size:12px;white-space:nowrap}
+    body.walk #dock .grp:nth-child(2), body.walk #dock .grp:nth-child(4){display:none}
+    body.walk #dock{right:auto}
+    body.walk #stick{bottom:96px}
+  }
   #mini{position:fixed;top:118px;right:16px;z-index:42;border:1px solid var(--line);border-radius:12px;background:rgba(10,13,20,.78);backdrop-filter:blur(8px);display:none;box-shadow:0 4px 18px rgba(0,0,0,.4)}
   body.mini #mini{display:block}
   #locktip{position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:41;padding:10px 18px;font-size:13px;display:none;pointer-events:none;white-space:nowrap}
@@ -57,7 +67,7 @@
 
 <div id="dock" class="card">
   <div class="grp"><span class="lbl">Camera 鏡頭</span>
-    <button id="c-orbit" class="on">Orbit</button><button id="c-fly">Fly 巡遊</button><button id="c-walk">Walk 步行 🚶</button>
+    <button id="c-orbit" class="on">Orbit</button><button id="c-fly">Fly 巡遊</button><button id="c-walk">Walk 步行 🚶</button><button id="c-tour">🤖 導遊</button>
   </div>
   <div class="grp"><span class="lbl">View 視角</span>
     <button data-v="plaza">耶穌會紀念廣場</button><button data-v="facade">大三巴牌坊</button>
@@ -2025,7 +2035,7 @@ el.addEventListener('pointermove',e=>{
   if(pointers.size===2){
     const p=[...pointers.values()];
     const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-    Rig.orbit.r=clamp(Rig.orbit.r*(pinchD/Math.max(d,1)),5,130);
+    Rig.orbit.r=clamp(Rig.orbit.r*(pinchD/Math.max(d,1)),5,210);
     Rig.orbit.target.x=clamp(Rig.orbit.target.x-dx*0.02,-135,135);
     Rig.orbit.target.z=clamp(Rig.orbit.target.z-dy*0.02,-40,272);
     pinchD=d; return;
@@ -2070,7 +2080,10 @@ function applyPreset(k){
   setMode('orbit');
   Rig.orbit.target.copy(v.look);
   const off=v.pos.clone().sub(v.look);
-  const r=off.length();
+  let r=off.length();
+  /* portrait phones have a narrow horizontal FOV — pull the camera back so presets frame like on desktop */
+  if(camera.aspect<1) r*=Math.min(1.8,Math.pow(1/camera.aspect,0.55));
+  off.setLength(r);
   Rig.orbit.r=clamp(r,5,210);
   Rig.orbit.phi=Math.acos(clamp(off.y/r,-1,1));
   Rig.orbit.theta=Math.atan2(off.x,off.z);
@@ -2230,7 +2243,8 @@ scene.updateMatrixWorld(true);
 const KEYMAP={KeyW:'fwd',ArrowUp:'fwd',KeyS:'back',ArrowDown:'back',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ShiftLeft:'run',ShiftRight:'run'};
 addEventListener('keydown',e=>{
   if(e.code==='KeyM'){ toggleMini(); return; }
-  if(e.code==='KeyT'&&Rig.mode==='walk'){ Walk.tour=Walk.tour?0:1; Walk.tourI=0; return; }
+  if(e.code==='KeyT'&&Rig.mode==='walk'){ Walk.tour=Walk.tour?0:1; Walk.tourI=0;
+    document.getElementById('c-tour').classList.toggle('on',!!Walk.tour); return; }
   if(e.code==='Digit1'){ document.querySelector('[data-t="day"]').click(); return; }
   if(e.code==='Digit2'){ document.querySelector('[data-t="dusk"]').click(); return; }
   if(e.code==='Digit3'){ document.querySelector('[data-t="night"]').click(); return; }
@@ -2244,7 +2258,7 @@ document.addEventListener('pointerlockchange',()=>{ Walk.lock=(document.pointerL
 document.addEventListener('mousemove',e=>{ if(Rig.mode==='walk'&&Walk.lock){
   Walk.yaw-=e.movementX*0.0021; Walk.pitch=clamp(Walk.pitch-e.movementY*0.0021,-1.45,1.45); } });
 camera.rotation.order='YXZ';
-if(matchMedia('(pointer:coarse)').matches) document.body.classList.add('coarse');
+if(matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:coarse)').matches||('ontouchstart' in window)) document.body.classList.add('coarse');
 document.body.classList.add('mini');
 
 /* ---------------- minimap (M toggles) ---------------- */
@@ -2381,6 +2395,11 @@ function lerpEnv(dt){
 
 /* UI */
 document.getElementById('c-orbit').onclick=()=>setMode('orbit');
+document.getElementById('c-tour').onclick=()=>{
+  if(Rig.mode!=='walk') setMode('walk');
+  Walk.tour=Walk.tour?0:1; Walk.tourI=0;
+  document.getElementById('c-tour').classList.toggle('on',!!Walk.tour);
+};
 document.getElementById('c-fly').onclick=()=>setMode('fly');
 document.getElementById('c-walk').onclick=()=>setMode(Walk.on?'orbit':'walk');
 document.querySelectorAll('#stick button').forEach(b=>{
