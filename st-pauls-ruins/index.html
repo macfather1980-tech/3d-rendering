@@ -1721,29 +1721,44 @@ const towerMats=[];
     scene.add(b);
   }
 }
-/* Grand Lisboa 新葡京 — golden lotus-flame tower, SE skyline (南灣方向) */
+/* Grand Lisboa 新葡京 — golden lotus-flame tower with folded-fan crown (南灣方向) */
 const GL_POS=new V3(88,0,318);
 {
-  const glWin=cTex(128,256,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h);
-    for(let y=6;y<h-4;y+=10) for(let x=6;x<w-4;x+=10)
-      if(Math.random()<0.6){ g.fillStyle='rgba(255,190,90,1)'; g.fillRect(x,y,4,5); } },false);
-  const glMat=mat({color:0xb08a3c,roughness:0.32,metalness:0.6,emissive:0xffa63c,emissiveMap:glWin,emissiveIntensity:0});
+  /* facade: horizontal gold ribbon windows with vertical mullions */
+  const glMap=cTex(64,256,(g,w,h)=>{
+    g.fillStyle='#7d5f28'; g.fillRect(0,0,w,h);
+    for(let y=3;y<h;y+=8){ g.fillStyle='#c9973f'; g.fillRect(0,y,w,4); }
+    g.fillStyle='rgba(30,20,6,0.5)'; for(let x=0;x<w;x+=5) g.fillRect(x,0,1,h);
+  });
+  const glWin=cTex(64,256,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h);
+    for(let y=3;y<h;y+=8){ g.fillStyle='rgba(255,205,120,1)'; g.fillRect(0,y,w,4); } },false);
+  const glMat=mat({map:glMap,roughness:0.3,metalness:0.55,emissive:0xffc060,emissiveMap:glWin,emissiveIntensity:0});
   towerMats.push(glMat);
-  const prof=[[10,0],[16,5],[21,18],[24,42],[23,68],[19,94],[15,114],[12.5,128],[13.5,136],[19,142],[20.5,147],[15,150],[7,152],[3.5,153],[3,160],[0.7,166]]
+  /* slender lotus-bud shaft flaring into a trumpet bell, then spire */
+  const prof=[[14,0],[19,4],[23,14],[25,34],[24,60],[21,90],[17,115],[14,132],[12.5,144],[14,150],[19,157],[23,161],[24,164],[20,166],[11,167],[5.5,168],[3.2,169],[2.4,176],[1,183]]
     .map(p=>new THREE.Vector2(p[0],p[1]));
-  const glTower=new THREE.Mesh(new THREE.LatheGeometry(prof,26),glMat);
+  const glTower=new THREE.Mesh(new THREE.LatheGeometry(prof,32),glMat);
   glTower.position.copy(GL_POS); scene.add(glTower);
-  /* lotus fan crown ribs */
-  const ribM=mat({color:0xd8b45a,roughness:0.4,metalness:0.5,emissive:0xffc060,emissiveIntensity:0});
-  towerMats.push(ribM);
-  for(let i=0;i<12;i++){
-    const a=i/12*Math.PI*2;
-    const rib=new THREE.Mesh(new THREE.BoxGeometry(1.2,16,5),ribM);
-    rib.position.set(GL_POS.x+Math.cos(a)*16.5,144,GL_POS.z+Math.sin(a)*16.5);
-    rib.rotation.set(0.55,-a,0,'YXZ'); scene.add(rib);
+  /* low podium ring at the base */
+  const podM=mat({color:0x6a5226,roughness:0.5,metalness:0.4});
+  const pod=new THREE.Mesh(new THREE.CylinderGeometry(30,34,5,28),podM);
+  pod.position.set(GL_POS.x,2.5,GL_POS.z); scene.add(pod);
+  /* folded-fan crown: 18 outward-tilted golden fins with visible gaps */
+  const finM=mat({color:0xd8ac4e,roughness:0.35,metalness:0.5,emissive:0xffc060,emissiveIntensity:0});
+  towerMats.push(finM);
+  const gFin=new THREE.BoxGeometry(3.6,17,0.7);
+  const fanG=new THREE.Group(); fanG.position.set(GL_POS.x,0,GL_POS.z);
+  fanG.rotation.z=0.1; fanG.rotation.x=-0.06;                 /* slight wind-blown tilt */
+  for(let i=0;i<18;i++){
+    const pivot=new THREE.Group(); pivot.rotation.y=i/18*Math.PI*2;
+    const fin=new THREE.Mesh(gFin,finM);
+    fin.position.set(0,161,14.5); fin.rotation.x=-0.55;       /* tip tilts outward */
+    pivot.add(fin); fanG.add(pivot);
   }
+  scene.add(fanG);
+  /* spire beacon */
   const beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,214,120,1)','rgba(255,170,60,0)'),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
-  beacon.scale.set(30,30,1); beacon.position.set(GL_POS.x,168,GL_POS.z); scene.add(beacon);
+  beacon.scale.set(30,30,1); beacon.position.set(GL_POS.x,185,GL_POS.z); scene.add(beacon);
   ENV.glBeacon=beacon.material;
 }
 {
@@ -2078,7 +2093,7 @@ const PRESET_VIEWS={
   senado:{ pos:new V3(0,6,182), look:new V3(0,3,224) },
   xinma:{ pos:new V3(-70,7,249), look:new V3(30,9,249) },
   baima:{ pos:new V3(-95,5,158), look:new V3(-95,4,228) },
-  gl:{ pos:new V3(-14,38,166), look:new V3(88,74,318) }
+  gl:{ pos:new V3(-20,42,156), look:new V3(88,84,318) }
 };
 function applyPreset(k){
   const v=PRESET_VIEWS[k];
